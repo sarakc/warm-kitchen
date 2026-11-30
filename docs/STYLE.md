@@ -37,13 +37,13 @@ Status colours and dots mean the same thing everywhere, always with a word besid
 
 ## Layout and shape
 
-- Desktop: a 300px sticky rail (views, contents) beside a flexible recipe area capped
+- Desktop: a 340px sticky rail (views, contents) beside a flexible recipe area capped
   around 1180px. The views are tabs: Recipes, Pantry, Favorites, Plans. Each collection of
   recipes shows its count; Pantry shows none.
   Below 900px the rail becomes a stacked top section, its tabs in one row and its groups
   folded; below 700px the toolbar stacks.
 - Cards: a 1px warm border, 8px radius, white surface, no heavy shadow.
-- Controls: 1px warm borders, 4–8px radii, heights about 28–44px. Tags 3px, chips 4px.
+- Controls: 1px warm borders, 4–8px radii, heights about 28–48px. Tags 3px, chips 4px.
 - Secondary filters fold behind "More filters".
 - Healing traditions (Ayurveda, Unani) are chips in italic with a dashed border, apart from
   places.
