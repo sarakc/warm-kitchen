@@ -38,5 +38,7 @@ file. Their tests check them against this repo, but a change here can still brea
 - Tests: `node --test tests/*.test.js` (Node 20+, no dependencies). Pure functions in the
   finder sit between `/* @testable */` and `/* @end-testable */`; `tests/load.js` exports them.
 - The finder works offline through `sw.js`; bump `CACHE` there when its `FILES` list changes.
+- The icon is drawn once, in `icons/favicon.svg`; `node scripts/make-icons.mjs` renders every PNG
+  from it with headless Chrome. Change the drawing, rerun it, and bump `CACHE`.
 - Interface: the look and the words are in [docs/STYLE.md](docs/STYLE.md).
 - Google Doc edits waiting to be made are in [docs/google-doc-edits.md](docs/google-doc-edits.md).

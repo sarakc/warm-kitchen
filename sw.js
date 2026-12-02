@@ -1,8 +1,8 @@
 // Warm Kitchen offline support: keeps the finder on the device so the home-screen app opens without a connection.
 // Modelled on tempo/sw.js. Bump CACHE when FILES changes; activate deletes every other cache.
-const CACHE = "wk-v1";
+const CACHE = "wk-v2";
 const PAGE = "./warm_kitchen_finder.html";
-const FILES = [PAGE, "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/favicon-32.png", "./icons/favicon.svg", "./icons/apple-touch-icon.png"];
+const FILES = [PAGE, "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/favicon-32.png", "./icons/favicon.svg", "./icons/apple-touch-icon.png"];
 // cache: "reload" skips the browser's HTTP cache, so an install never stores a stale copy
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
