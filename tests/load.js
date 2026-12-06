@@ -5,7 +5,8 @@ const vm = require("node:vm");
 const EXPORTS = ["dict", "cleanFavs", "knownFavs", "groupFavs", "withinPantryLimit", "pantryStatus",
   "parseFilters", "filterQuery", "methodIds", "variationIds", "bookOrder", "ingSuggest", "toggleFilter", "linkIngredients",
   "originNote", "tradAliasOf", "splitTraditions", "tradVocab", "tradValue", "tradHit", "cardNames", "pageNames", "dropRomanized", "fold", "words", "wordHit", "planKind", "planSections",
-  "evaluateLines", "mergeDocs", "remoteDocs", "localDocs", "stampClock", "visiblePantry", "buyNext", "bulkPantry", "bulkApply", "undoText", "pantryChange", "pantryUndo"];
+  "evaluateLines", "mergeDocs", "remoteDocs", "localDocs", "stampClock", "visiblePantry", "buyNext", "bulkPantry", "bulkApply", "undoText", "pantryChange", "pantryUndo",
+  "laterThan", "listToggle", "listPrune", "listGroups", "listLine", "listText"];
 
 // The page has two <script> tags: the first is the recipe JSON, the last is the app.
 function scriptSource() {

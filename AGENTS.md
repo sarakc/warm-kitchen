@@ -31,7 +31,10 @@ file. Their tests check them against this repo, but a change here can still brea
 - **The matcher** `evaluateLines(lines, have)` (a `@testable` block) is the reference other
   apps' matchers are tested against. Change what it returns only on purpose.
 - **The sync format** (`mergeDocs` and the comment above it: `warm-kitchen-pantry.json`, keys
-  `have:<id>` and `fav:<id>`, newest change wins) is shared. Don't change it on one side only.
+  `have:<id>`, `fav:<id>` and `buy:<id>`, newest change wins) is shared. Don't change it on one
+  side only. `buy:<ingredient id>` is the shopping list; a present one may carry `for`, the ids
+  of the recipes it was added from. What is in the pantry is never on the list: a reader that
+  sees both for one id takes it off the list (`listPrune`).
 - This repo is public. Don't name or describe the private apps in it.
 
 ## Working

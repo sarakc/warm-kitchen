@@ -38,8 +38,8 @@ Status colours and dots mean the same thing everywhere, always with a word besid
 ## Layout and shape
 
 - Desktop: a 340px sticky rail (views, contents) beside a flexible recipe area capped
-  around 1180px. The views are tabs: Recipes, Pantry, Favorites, Plans. Each collection of
-  recipes shows its count; Pantry shows none.
+  around 1180px. The views are tabs: Recipes, Pantry, List, Favorites, Plans. Each collection of
+  recipes shows its count, and List the number of items on it; Pantry shows none.
   Below 900px the rail becomes a stacked top section, its tabs in one row and its groups
   folded; below 700px the toolbar stacks.
 - Cards: a 1px warm border, 8px radius, white surface, no heavy shadow.
@@ -59,11 +59,18 @@ Status colours and dots mean the same thing everywhere, always with a word besid
   ("Best match" while searching). "Flexible" is only for recipes with no fixed
   tracked ingredients, never for a complete match.
 
+- The shopping list has one vocabulary too. A missing ingredient offers "Add to list" beside
+  "I have it", and reads "On list ✓" once it is there; a recipe missing several offers "Add all
+  to list". The view is "Shopping list", drawn as the pantry's cards, each item with the recipe
+  line that says how much.
+
 ## Behaviour
 
 - Changing "Your kitchen" recalculates everything at once: results, counts, cards, plans,
   favorites and an open recipe.
 - Filters live in the URL so they can be shared; the pantry stays in the browser.
+- What you have is never on the shopping list. A tick on the list means bought: the item moves
+  to the pantry, and its row stays, struck through, until the list is next opened.
 
 ## Implementation notes
 
