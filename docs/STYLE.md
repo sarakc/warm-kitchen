@@ -62,8 +62,8 @@ Status colours and dots mean the same thing everywhere, always with a word besid
 
 - The shopping list has one vocabulary too. A missing ingredient offers "Add to list" beside
   "Have it", and reads "On list ✓" once it is there; a recipe missing several offers "Add all
-  to list". The view is "List", as its tab says, drawn as the pantry's cards, each item with the
-  recipe line that says how much.
+  to list". The view is "Groceries", as its tab says ("List" alone could be a list of
+  anything), drawn as the pantry's cards, each item with the recipe line that says how much.
 - On a recipe, the ring says a line is missing. The line names the ingredient ("Need Cooking
   oil") only when its own words don't.
 - The Chapter menu shows only where the Contents list is folded away (900px and under). Beside

@@ -481,7 +481,7 @@ button.tag:hover, button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 1px 
     <div class="views" role="tablist" aria-label="View">
       <button role="tab" id="tab-recipes" aria-selected="true" aria-controls="view-recipes">Recipes <span class="n" id="n-recipes"></span></button>
       <button role="tab" id="tab-pantry" aria-selected="false" aria-controls="view-pantry">Pantry</button>
-      <button role="tab" id="tab-list" aria-selected="false" aria-controls="view-list">List <span class="n" id="n-list"></span></button>
+      <button role="tab" id="tab-list" aria-selected="false" aria-controls="view-list">Groceries <span class="n" id="n-list"></span></button>
       <button role="tab" id="tab-favs" aria-selected="false" aria-controls="view-favs">Favorites <span class="n" id="n-favs"></span></button>
       <button role="tab" id="tab-plans" aria-selected="false" aria-controls="view-plans">Plans <span class="n" id="n-plans"></span></button>
     </div>
@@ -586,7 +586,7 @@ button.tag:hover, button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 1px 
 
     <section id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden>
       <div class="favs-head">
-        <h2 class="plans-head" id="list-title" tabindex="-1">List</h2>
+        <h2 class="plans-head" id="list-title" tabindex="-1">Groceries</h2>
         <div class="pantry-actions" role="group" aria-label="The whole list">
           <button class="pbtn" id="list-copy" type="button">Copy</button>
           <button class="pbtn" id="list-clear" type="button">Clear</button>
@@ -2213,9 +2213,9 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------------- tabs and hash ---------------- */
-// Views: recipes, plans, favs, the pantry and the shopping list. All but Recipes have a hash (#plans, #favorites, #pantry, #list).
-const TAB_HASH = { plans: "plans", favs: "favorites", pantry: "pantry", list: "list" };
-const HASH_TAB = dict([["plans", "plans"], ["favorites", "favs"], ["pantry", "pantry"], ["list", "list"]]);
+// Views: recipes, plans, favs, the pantry and the shopping list. All but Recipes have a hash (#plans, #favorites, #pantry, #groceries; #list, its old name, still opens it).
+const TAB_HASH = { plans: "plans", favs: "favorites", pantry: "pantry", list: "groceries" };
+const HASH_TAB = dict([["plans", "plans"], ["favorites", "favs"], ["pantry", "pantry"], ["groceries", "list"], ["list", "list"]]);
 function showTab(name) {
   if (name === "list" && $("view-list").hidden) { L.undo = null; renderList(); } // bought rows go when the list is opened again
   ["recipes", "plans", "favs", "pantry", "list"].forEach(t => {
