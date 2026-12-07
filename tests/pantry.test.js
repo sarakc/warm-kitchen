@@ -162,3 +162,14 @@ test("visiblePantry Buy next: one group of missing items that unlock something, 
   assert.deepEqual(ids(visiblePantry(VOCAB, new Set(), { show: "next", unlocks, search: "sal" })), ["salmon"]);
   assert.equal(visiblePantry(VOCAB, new Set(), { show: "next", unlocks: {} }).length, 0);
 });
+
+test("a line's own words say an ingredient's name, or they don't", () => {
+  const { saysName } = loadFinder();
+  assert.equal(saysName("1 tsp fenugreek seed", "Fenugreek"), true);
+  assert.equal(saysName("3 garlic cloves", "Garlic"), true);
+  assert.equal(saysName("2 eggs", "Egg"), true);
+  assert.equal(saysName("2 cups snap peas", "Peas or snap peas"), true);
+  assert.equal(saysName("1 tbsp oil", "Cooking oil"), false);
+  assert.equal(saysName("1 tsp cornstarch", "Cornstarch or potato starch"), false);
+  assert.equal(saysName("", "Lime"), false);
+});

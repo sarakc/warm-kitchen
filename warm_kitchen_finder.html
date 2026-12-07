@@ -263,6 +263,8 @@ select.pill.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent
 @media (pointer: coarse) { .morebtn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { select.pill, .morebtn { transition: none; } }
 @media (pointer: coarse) { select.pill { min-height: 44px; } .job { min-height: 40px; } }
+/* Beside the Contents list the Chapter menu would say the same thing twice, so it shows only where Contents is folded away. */
+@media (min-width: 901px) { #chapter { display: none; } }
 /* "Must include" suggestions under the search box */
 .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 6; padding: 8px 6px 6px; background: var(--surface);
            border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
@@ -438,6 +440,7 @@ button.tag:hover, button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 1px 
 .ing li.miss .need { display: block; font: 500 10.5px/1.4 var(--label); color: var(--accent-ink); margin-top: 3px; }
 .ing li.miss .need .acts { display: inline-block; white-space: nowrap; }
 .ing li.miss .need button { border: 0; background: none; padding: 0; margin-left: 6px; color: var(--muted); font: inherit; text-decoration: underline; }
+.ing li.miss .need.bare .acts button:first-child { margin-left: 0; }
 .ing li.miss .need button + button { margin-left: 10px; }
 .ing li.miss .need button[aria-pressed="true"] { color: var(--ink); text-decoration: none; }
 @media (pointer: coarse) { .ing li.miss .need button { padding: 8px 0; } }
@@ -584,7 +587,7 @@ button.tag:hover, button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 1px 
 
     <section id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden>
       <div class="favs-head">
-        <h2 class="plans-head" id="list-title" tabindex="-1">Shopping list</h2>
+        <h2 class="plans-head" id="list-title" tabindex="-1">List</h2>
         <div class="pantry-actions" role="group" aria-label="The whole list">
           <button class="pbtn" id="list-copy" type="button">Copy</button>
           <button class="pbtn" id="list-clear" type="button">Clear</button>
@@ -1119,6 +1122,12 @@ function stampClock(clock, base, cur, now) {
   }
   return out;
 }
+// Whether a line's own words already say an ingredient's name: "1 tsp fenugreek seed" says Fenugreek,
+// "1 tbsp oil" doesn't say Cooking oil. Small words and plural endings don't count.
+const SMALL_WORDS = new Set(["or", "and", "of", "the", "a"]);
+const wordStems = t => new Set(String(t ?? "").toLowerCase().split(/[^\p{L}]+/u).filter(w => w && !SMALL_WORDS.has(w))
+  .map(w => w.replace(/ies$/, "y").replace(/s$/, "").replace(/e$/, "")));
+function saysName(text, name) { const said = wordStems(text); return [...wordStems(name)].every(w => said.has(w)); }
 /* @end-testable */
 const andList = xs => xs.length < 3 ? xs.join(" and ") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
 const short = id => (V[id] ? V[id].label.replace(/\s*\(.*\)$/, "") : id);
@@ -2000,7 +2009,9 @@ function renderSheet(r) {
   const lines = r.lines.map((l, i) => ({ ...l, ev: ev.lineState[i] }));
   const li = l => {
     const cls = l.ev.st === "have" ? "have" : l.ev.st === "miss" ? "miss" : "";
-    const need = l.ev.st === "miss" ? `<span class="need">Need ${esc(l.ev.miss.map(short).join(" · "))}<span class="acts"><button type="button" data-addall="${l.ev.miss.join(",")}">I have it</button>${listBtn(l.ev.miss, "")}</span></span>` : "";
+    // The ring already says a line is missing; its ingredient is named only when the line's words don't say it.
+    const said = l.ev.st === "miss" && l.ev.miss.every(id => saysName(l.text, short(id)));
+    const need = l.ev.st === "miss" ? `<span class="need${said ? " bare" : ""}">${said ? `<span class="visually-hidden">Missing</span>` : `Need ${esc(l.ev.miss.map(short).join(" · "))}`}<span class="acts"><button type="button" data-addall="${l.ev.miss.join(",")}">I have it</button>${listBtn(l.ev.miss, "")}</span></span>` : "";
     const ids = [...new Set(l.groups.flat(2))];
     // links rather than buttons, so they wrap with the words around them like the rest of the line
     const text = linkIngredients(rich(l.text, r.id), ids, ingNames, (id, t) =>
