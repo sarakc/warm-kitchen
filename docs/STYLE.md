@@ -44,7 +44,8 @@ Status colours and dots mean the same thing everywhere, always with a word besid
   folded; below 700px the toolbar stacks.
 - Cards: a 1px warm border, 8px radius, white surface, no heavy shadow.
 - Controls: 1px warm borders, 4–8px radii, heights about 28–48px. Tags 3px, chips 4px.
-- Secondary filters fold behind "More filters".
+- Secondary filters fold behind "More filters": the six job tags. The button counts the ones
+  set while it is shut, and opens itself when a link or a card's tag sets one.
 - Healing traditions (Ayurveda, Unani) are chips in italic with a dashed border, apart from
   places.
 

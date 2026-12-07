@@ -255,7 +255,13 @@ select.pill:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--li
 select.pill:focus-visible { outline-offset: 1px; }
 select.pill.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background-color: var(--accent-soft); color: var(--accent-ink);
                  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%); }
-@media (prefers-reduced-motion: reduce) { select.pill { transition: none; } }
+/* More filters: drawn as the selects are, without the chevron; it takes the accent while a job is set */
+.morebtn { min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+           font: 600 12.5px/1.2 var(--label); color: var(--muted); white-space: nowrap; transition: border-color .15s; }
+.morebtn:hover, .morebtn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--ink); }
+.morebtn.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); color: var(--accent-ink); }
+@media (pointer: coarse) { .morebtn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { select.pill, .morebtn { transition: none; } }
 @media (pointer: coarse) { select.pill { min-height: 44px; } .job { min-height: 40px; } }
 /* "Must include" suggestions under the search box */
 .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 6; padding: 8px 6px 6px; background: var(--surface);
@@ -510,7 +516,8 @@ button.tag:hover, button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 1px 
       <div class="filterbar">
         <select class="pill" id="chapter" aria-label="Chapter"><option value="">All chapters</option></select>
         <select class="pill" id="trad" aria-label="Tradition"><option value="">All traditions</option></select>
-        <div class="jobs" id="jobs-row" role="group" aria-label="Jobs"></div>
+        <button class="morebtn" id="more-filters" type="button" aria-expanded="false" aria-controls="jobs-row">More filters</button>
+        <div class="jobs" id="jobs-row" role="group" aria-label="Jobs" hidden></div>
       </div>
       <div class="summary">
         <p id="summary" tabindex="-1"></p>
@@ -1282,6 +1289,7 @@ const SORTS = ["book", "best", "trad", "az"];
 let urlSearch = null; // the query string the filters were last read from or written to
 function readURL() {
   Object.assign(S, parseFilters(location.search, { jobs: JOBS, chapters, trads: TRADS, vocab: V, sorts: SORTS }));
+  if (S.jobs.size) moreOpen = true;
   urlSearch = location.search;
 }
 const searchNow = () => { const qs = filterQuery(S); return qs ? "?" + qs : ""; };
@@ -1559,6 +1567,10 @@ JOBS.forEach(j => {
   b.innerHTML = `${j}<span class="n"></span>`;
   jobsRow.appendChild(b);
 });
+// The jobs wait behind More filters. It opens itself when a job arrives set (a link, Back, a card's tag),
+// and counts the ones set while it is shut.
+let moreOpen = false;
+$("more-filters").addEventListener("click", () => { moreOpen = !moreOpen; syncControls(); });
 jobsRow.addEventListener("click", e => {
   const b = e.target.closest(".job"); if (!b) return;
   const j = b.dataset.job; S.jobs.has(j) ? S.jobs.delete(j) : S.jobs.add(j);
@@ -1595,6 +1607,11 @@ function syncControls() {
   $("trad").value = S.trad; $("chapter").value = S.chapter; $("sort").value = S.sort;
   ["trad", "chapter"].forEach(k => $(k).classList.toggle("on", !!S[k]));
   document.querySelectorAll(".job").forEach(b => b.setAttribute("aria-pressed", S.jobs.has(b.dataset.job)));
+  const more = $("more-filters"), n = S.jobs.size;
+  more.textContent = n && !moreOpen ? `More filters · ${n}` : "More filters";
+  more.classList.toggle("on", n > 0);
+  more.setAttribute("aria-expanded", moreOpen);
+  jobsRow.hidden = !moreOpen;
   document.querySelectorAll("#ready-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === S.ready));
 }
 
@@ -1779,6 +1796,7 @@ function filterFrom(kind, v, fromId = null) {
   if (!Object.hasOwn(FILTER_OK, kind) || !FILTER_OK[kind](v)) return;
   const go = () => {
     toggleFilter(S, kind, v);
+    if (kind === "jobs" && S.jobs.size) moreOpen = true;
     showTab("recipes"); syncControls(); renderResults();
     // a new entry, so Back undoes the filter (and returns to the tab it was clicked in)
     clearTimeout(urlTimer);
