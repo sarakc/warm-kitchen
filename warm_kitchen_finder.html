@@ -559,7 +559,6 @@ button.tag:hover, button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 1px 
         <div class="pantry-actions" role="group" aria-label="Change everything shown">
           <button class="pbtn" id="pantry-all" type="button">Select all</button>
           <button class="pbtn" id="pantry-none" type="button">Clear all</button>
-          <button class="pbtn" id="btn-everyday" type="button">Everyday pantry</button>
         </div>
         <p class="pantry-count" id="pantry-count" aria-live="polite"></p>
       </div>
@@ -932,12 +931,12 @@ function buyNext(missingLists) {
 }
 // The ids a bulk button acts on: exactly the ones shown.
 const bulkPantry = groups => groups.flatMap(g => g.items.map(i => i.id));
-// "select" ticks the ids, "clear" unticks them, "everyday" ticks those in the everyday list and never unticks anything.
+// "select" ticks the ids, "clear" unticks them.
 // Only the ids given change; returns the new set and how many changed. The set passed in is left as it was.
-function bulkApply(have, ids, mode, everyday) {
+function bulkApply(have, ids, mode) {
   const next = new Set(have); let n = 0;
   ids.forEach(id => {
-    const want = mode === "clear" ? false : mode === "select" || everyday.includes(id) ? true : next.has(id);
+    const want = mode !== "clear";
     if (want !== next.has(id)) { n++; if (want) next.add(id); else next.delete(id); }
   });
   return { have: next, n };
@@ -1464,8 +1463,8 @@ function syncPantry() {
   $("pantry-count").textContent = shown === TOTAL ? `${S.have.size} of ${TOTAL} in your pantry` : `${shown} shown · ${S.have.size} of ${TOTAL} in your pantry`;
   // A bulk button that would change nothing is off. One that turns itself off after its own click hands focus to the search.
   const active = document.activeElement;
-  [["pantry-all", "select"], ["pantry-none", "clear"], ["btn-everyday", "everyday"]].forEach(([id, mode]) => {
-    const off = !bulkApply(S.have, shownIds, mode, EVERYDAY).n;
+  [["pantry-all", "select"], ["pantry-none", "clear"]].forEach(([id, mode]) => {
+    const off = !bulkApply(S.have, shownIds, mode).n;
     $(id).disabled = off;
     if (off && active === $(id)) $("pantry-q").focus({ preventScroll: true });
   });
@@ -1484,14 +1483,13 @@ function setHave(next, label) {
   S.have = st.have; P.undo = st.undo && Object.assign(st.undo, { list }); kitchenChanged();
 }
 function bulk(mode) {
-  const r = bulkApply(S.have, bulkPantry(pantryShown()), mode, EVERYDAY);
+  const r = bulkApply(S.have, bulkPantry(pantryShown()), mode);
   if (!r.n) return;
   setHave(r.have, undoText(mode, r.n));
   if (P.show !== "all") renderPantry();
 }
 $("pantry-all").addEventListener("click", () => bulk("select"));
 $("pantry-none").addEventListener("click", () => bulk("clear"));
-$("btn-everyday").addEventListener("click", () => bulk("everyday"));
 $("pantry-undo-btn").addEventListener("click", () => {
   const st = pantryUndo({ have: S.have, undo: P.undo });
   if (st.have === S.have) return;
@@ -1516,7 +1514,7 @@ $("pantry-grid").addEventListener("click", e => {
   }
   const b = e.target.closest("[data-cat-set]"); if (!b) return;
   const ids = [...b.closest(".pgroup").querySelectorAll("input")].map(i => i.dataset.id);
-  setHave(bulkApply(S.have, ids, b.dataset.catSet, EVERYDAY).have);
+  setHave(bulkApply(S.have, ids, b.dataset.catSet).have);
 });
 $("pantry-q").addEventListener("input", e => { P.search = e.target.value; renderPantry(); });
 $("pantry-show").addEventListener("click", e => {
@@ -2011,7 +2009,7 @@ function renderSheet(r) {
     const cls = l.ev.st === "have" ? "have" : l.ev.st === "miss" ? "miss" : "";
     // The ring already says a line is missing; its ingredient is named only when the line's words don't say it.
     const said = l.ev.st === "miss" && l.ev.miss.every(id => saysName(l.text, short(id)));
-    const need = l.ev.st === "miss" ? `<span class="need${said ? " bare" : ""}">${said ? `<span class="visually-hidden">Missing</span>` : `Need ${esc(l.ev.miss.map(short).join(" · "))}`}<span class="acts"><button type="button" data-addall="${l.ev.miss.join(",")}">I have it</button>${listBtn(l.ev.miss, "")}</span></span>` : "";
+    const need = l.ev.st === "miss" ? `<span class="need${said ? " bare" : ""}">${said ? `<span class="visually-hidden">Missing</span>` : `Need ${esc(l.ev.miss.map(short).join(" · "))}`}<span class="acts"><button type="button" data-addall="${l.ev.miss.join(",")}">Have it</button>${listBtn(l.ev.miss, "")}</span></span>` : "";
     const ids = [...new Set(l.groups.flat(2))];
     // links rather than buttons, so they wrap with the words around them like the rest of the line
     const text = linkIngredients(rich(l.text, r.id), ids, ingNames, (id, t) =>

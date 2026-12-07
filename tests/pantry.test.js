@@ -75,17 +75,12 @@ test("bulkPantry lists exactly the ids shown", () => {
 test("bulkApply changes only the ids given and counts what changed", () => {
   const { bulkApply } = loadFinder();
   const have = new Set(["ginger", "salmon", "x"]);
-  const add = bulkApply(have, ["ginger", "cumin", "oats"], "select", []);
+  const add = bulkApply(have, ["ginger", "cumin", "oats"], "select");
   assert.deepEqual([...add.have].sort(), ["cumin", "ginger", "oats", "salmon", "x"]);
   assert.equal(add.n, 2);
-  const clr = bulkApply(have, ["ginger", "cumin"], "clear", []);
+  const clr = bulkApply(have, ["ginger", "cumin"], "clear");
   assert.deepEqual([...clr.have].sort(), ["salmon", "x"]);
   assert.equal(clr.n, 1);
-  // Everyday only adds: salmon and x are ticked but not everyday, and stay ticked.
-  const eve = bulkApply(have, ["ginger", "salmon", "cumin"], "everyday", ["ginger", "cumin"]);
-  assert.deepEqual([...eve.have].sort(), ["cumin", "ginger", "salmon", "x"]);
-  assert.equal(eve.n, 1);
-  assert.equal(bulkApply(have, ["salmon"], "everyday", ["ginger"]).n, 0);
   assert.deepEqual([...have].sort(), ["ginger", "salmon", "x"]); // input untouched
 });
 
@@ -93,7 +88,6 @@ test("undoText words", () => {
   const { undoText } = loadFinder();
   assert.equal(undoText("clear", 142), "Cleared 142");
   assert.equal(undoText("select", 12), "Added 12");
-  assert.equal(undoText("everyday", 30), "Added 30");
 });
 
 test("bulkApply no-ops report n = 0 and change nothing", () => {
