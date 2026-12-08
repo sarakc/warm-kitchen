@@ -1562,7 +1562,7 @@ contents.addEventListener("click", e => {
   const ch = b.dataset.ch;
   S.chapter = ch && ch === S.chapter ? "" : ch;
   showRecipes();
-  renderResults();
+  syncControls(); renderResults();
   if (!wide.matches) { $("contents-wrap").open = false; $("view-recipes").scrollIntoView({ block: "start" }); }
 });
 
