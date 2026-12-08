@@ -167,3 +167,14 @@ test("a line's own words say an ingredient's name, or they don't", () => {
   assert.equal(saysName("1 tsp cornstarch", "Cornstarch or potato starch"), false);
   assert.equal(saysName("", "Lime"), false);
 });
+
+test("visiblePantry search finds an -ies plural from its singular", () => {
+  const { visiblePantry } = loadFinder();
+  const vocab = [{ id: "goji", label: "Goji berries", cat: "Fruit" }, { id: "anchovies", label: "Anchovies", cat: "Fish" },
+    { id: "cumin", label: "Cumin", cat: "Spices" }];
+  const v = search => ids(visiblePantry(vocab, new Set(), { search, show: "all" }));
+  assert.deepEqual(v("berry"), ["goji"]);
+  assert.deepEqual(v("goji berry"), ["goji"]);
+  assert.deepEqual(v("anchovy"), ["anchovies"]);
+  assert.deepEqual(v("ber"), ["goji"]);
+});

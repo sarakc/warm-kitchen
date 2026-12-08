@@ -112,3 +112,12 @@ test("ingSuggest offers ingredients with a word starting with what's typed, most
   assert.deepEqual(ids("salm", new Set(["salmon"])), ["smoked-salmon"]);
   assert.deepEqual(ids("salsify"), []); // no recipe uses it
 });
+
+test("ingSuggest offers an -ies plural for its singular", () => {
+  const { ingSuggest } = loadFinder();
+  const vocab = [{ id: "goji", label: "Goji berries" }, { id: "anchovies", label: "Anchovies" }];
+  const ids = q => [...ingSuggest(vocab, q, new Set(), { goji: 5, anchovies: 1 }).map(v => v.id)];
+  assert.deepEqual(ids("berry"), ["goji"]);
+  assert.deepEqual(ids("goji berry"), ["goji"]);
+  assert.deepEqual(ids("anchovy"), ["anchovies"]);
+});
