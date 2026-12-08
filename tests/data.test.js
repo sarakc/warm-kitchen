@@ -51,3 +51,10 @@ test("evaluateLines: groups AND, alternatives OR, only main lines count", () => 
   assert.deepEqual(Array.from(ev.lineState, s => s.st), ["miss", "opt", "none"]);
   assert.deepEqual([...evaluateLines(lines, new Set(["ginger", "rice", "dill"])).missing], []);
 });
+
+test("Three Sisters Stew's \"sunflower or olive oil\" asks for cooking oil or olive oil", () => {
+  const line = data.recipes.find(r => r.id === "three-sisters-stew").lines.find(l => l.text === "2 tbsp sunflower or olive oil");
+  assert.deepEqual(line.groups, [[["cooking-oil"], ["olive-oil"]]]);
+  const { evaluateLines } = loadFinder();
+  assert.equal(evaluateLines([line], new Set()).lineState[0].st, "miss");
+});
