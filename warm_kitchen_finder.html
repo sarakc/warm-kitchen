@@ -894,8 +894,9 @@ function words(s) { return fold(s).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean)
 // Each query word must match the start of a word ("oat" finds oats, not boat). In scripts written without spaces
 // (Chinese, Japanese, Thai…) a whole name is one "word", so there a query matches anywhere inside it: 南瓜 in 小米南瓜粥.
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]/u;
+const iesPlural = (a, b) => a.length > 1 && a.endsWith("y") && b === a.slice(0, -1) + "ies"; // berry, berries
 function wordHit(q, t) {
-  if (t === q || t === q + "s" || t === q + "es" || q === t + "s") return 1;
+  if (t === q || t === q + "s" || t === q + "es" || q === t + "s" || iesPlural(q, t) || iesPlural(t, q)) return 1;
   if (t.startsWith(q)) return 0.6;
   return UNSPACED.test(q) && t.includes(q) ? 0.6 : 0;
 }
@@ -911,7 +912,7 @@ function visiblePantry(vocab, have, { search = "", show = "all", unlocks = {} } 
     if (show === "have" && !have.has(v.id)) return;
     if ((show === "missing" || show === "next") && have.has(v.id)) return;
     if (show === "next" && !(unlocks[v.id] > 0)) return;
-    if (q.length) { const w = words(v.label); if (!q.every(t => w.some(x => x.startsWith(t)))) return; }
+    if (q.length) { const w = words(v.label); if (!q.every(t => w.some(x => x.startsWith(t) || iesPlural(t, x)))) return; }
     const cat = show === "next" ? NEXT_CAT : v.cat;
     let g = groups.find(x => x.cat === cat);
     if (!g) groups.push(g = { cat, items: [] });

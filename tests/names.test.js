@@ -52,3 +52,12 @@ test("search folds diacritics and finds words inside CJK names", () => {
   assert.deepEqual([...words("दाल भात")], ["दाल", "भात"]); // vowel signs stay inside the word
   assert.ok(wordHit("oat", "oats") === 1 && wordHit("oat", "boat") === 0);
 });
+
+test("search: a word ending in -y finds its -ies plural, and the plural finds the singular", () => {
+  const { words, wordHit } = loadFinder();
+  assert.equal(wordHit("berry", "berries"), 1);
+  assert.equal(wordHit("anchovy", "anchovies"), 1);
+  assert.equal(wordHit("blueberry", words("Blueberries")[0]), 1);
+  assert.equal(wordHit("berries", "berry"), 1);
+  assert.equal(wordHit("berry", "bury"), 0);
+});
