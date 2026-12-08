@@ -758,10 +758,11 @@ function bookOrder(list, isVar) {
 function ingSuggest(vocab, q, exclude, counts, max = 5) {
   const t = fold(q.trim()).replace(/\s+/g, " ");
   if (t.length < 2) return [];
+  const ts = t.length > 2 && t.endsWith("y") ? [t, t.slice(0, -1) + "ies"] : [t]; // "berry" also finds berries
   const rank = name => {
     const f = fold(name), w = words(name);
-    if (f.startsWith(t)) return 0;
-    for (let i = 1; i < w.length; i++) if (w.slice(i).join(" ").startsWith(t)) return 0;
+    if (ts.some(x => f.startsWith(x))) return 0;
+    for (let i = 1; i < w.length; i++) if (ts.some(x => w.slice(i).join(" ").startsWith(x))) return 0;
     return -1;
   };
   const hits = [];
