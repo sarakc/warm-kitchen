@@ -1304,13 +1304,15 @@ function readURL() {
 const searchNow = () => { const qs = filterQuery(S); return qs ? "?" + qs : ""; };
 // Typing and the filter controls rewrite the current entry; a clicked tag, chapter, tradition or ingredient adds one.
 let urlTimer = 0;
+function writeURLNow() {
+  clearTimeout(urlTimer);
+  const url = location.pathname + searchNow() + location.hash;
+  if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+  urlSearch = location.search;
+}
 function writeURL() {
   clearTimeout(urlTimer);
-  urlTimer = setTimeout(() => {
-    const url = location.pathname + searchNow() + location.hash;
-    if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
-    urlSearch = location.search;
-  }, 250);
+  urlTimer = setTimeout(writeURLNow, 250);
 }
 
 /* ---------------- matching against the kitchen ---------------- */
@@ -1803,6 +1805,7 @@ let filterBack = null, backFocus = null;
 function filterFrom(kind, v, fromId = null) {
   if (!Object.hasOwn(FILTER_OK, kind) || !FILTER_OK[kind](v)) return;
   const go = () => {
+    writeURLNow(); // a search typed just before stays in the entry Back returns to
     toggleFilter(S, kind, v);
     if (kind === "jobs" && S.jobs.size) moreOpen = true;
     showTab("recipes"); syncControls(); renderResults();
