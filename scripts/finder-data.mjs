@@ -6,6 +6,8 @@
 //     traditions, origin and title through the finder's splitTraditions rules (TRAD_PARTS, PLACE_ADD).
 //   - top-level `places` (the chip vocabulary in index order) and `healing` (the chips that are healing
 //     traditions, not places).
+//   - top-level `jobs`: the six jobs in the finder's order, each with its colours as the finder draws them
+//     (`--t-<job>` ink and `--t-<job>-bg` ground, light and dark), read from the finder's own tokens.
 // `everyday` (the starter pantry) is hand-kept data and is left alone.
 //
 //   node scripts/finder-data.mjs           rewrite the derived fields in the finder
@@ -56,11 +58,31 @@ function placeAfter(obj, after, key, value) {
   return out;
 }
 
-/** The data with its derived fields brought up to date. */
-export function derive(data, { splitTraditions, tradVocab, SYSTEMS }) {
+/**
+ * The jobs and their colours from the finder's page: `JOBS` gives the order, the first `:root` block the
+ * light tokens and the prefers-color-scheme block the dark ones.
+ */
+export function jobColours(html) {
+  const ids = JSON.parse(html.match(/const JOBS = (\[[^\]]*\]);/)[1]);
+  const light = html.match(/:root\s*\{([\s\S]*?)\n\}/)[1];
+  const dark = html.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root[^{]*\{([\s\S]*?)\}/)[1];
+  const token = (css, name) => {
+    const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})\\b`));
+    if (!m) throw new Error(`No --${name} in the finder's tokens`);
+    return m[1].toLowerCase();
+  };
+  return ids.map((id) => {
+    const t = `t-${id.toLowerCase()}`;
+    return { id, light: { ink: token(light, t), bg: token(light, `${t}-bg`) }, dark: { ink: token(dark, t), bg: token(dark, `${t}-bg`) } };
+  });
+}
+
+/** The data with its derived fields brought up to date. `html` is the finder page, for the jobs' colours. */
+export function derive(data, { splitTraditions, tradVocab, SYSTEMS }, html) {
   const places = tradVocab(data.traditions);
   let out = placeAfter(data, 'traditions', 'places', places);
   out = placeAfter(out, 'places', 'healing', SYSTEMS.filter((s) => places.includes(s)));
+  if (html) out = placeAfter(out, 'healing', 'jobs', jobColours(html));
   out.recipes = data.recipes.map((r) =>
     placeAfter(r, 'traditions', 'places', splitTraditions(r.traditions, r.origin + ' | ' + r.title, places, r.id)));
   return out;
@@ -68,7 +90,7 @@ export function derive(data, { splitTraditions, tradVocab, SYSTEMS }) {
 
 /** `{ html, changed }`: the finder page with derived fields current. */
 export function update(html) {
-  const next = writeData(html, derive(readData(html), finderCode(html)));
+  const next = writeData(html, derive(readData(html), finderCode(html), html));
   return { html: next, changed: next !== html };
 }
 

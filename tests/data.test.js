@@ -25,6 +25,13 @@ test("every recipe has places from the chip vocabulary; healing traditions are a
   assert.ok(!data.places.some(p => data.traditions.includes(p) && / and |, /.test(p)), "no compound chips");
 });
 
+test("jobs: the six, in the finder's order, with the finder's colours light and dark", () => {
+  assert.deepEqual(data.jobs.map(j => j.id), ["WARM", "OIL", "BUILD", "BLOOD", "PHLEGM", "CALM"]);
+  for (const j of data.jobs) for (const scheme of ["light", "dark"]) for (const k of ["ink", "bg"]) assert.match(j[scheme][k], /^#[0-9a-f]{6}$/, `${j.id} ${scheme} ${k}`);
+  assert.deepEqual(data.jobs[0], { id: "WARM", light: { ink: "#a2441f", bg: "#f4ddd0" }, dark: { ink: "#f2a582", bg: "#4a2a1d" } });
+  for (const r of data.recipes) for (const t of r.tags) assert.ok(data.jobs.some(j => j.id === t), `${r.id}: ${t}`);
+});
+
 test("a few known chips", () => {
   const places = id => data.recipes.find(r => r.id === id).places;
   assert.deepEqual(places("kitchari"), ["India", "Ayurveda"]);

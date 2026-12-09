@@ -19,12 +19,12 @@ file. Their tests check them against this repo, but a change here can still brea
 - **Keep the shared fields** and their shapes: `recipes[]` (`id`, `title`, `origin`, `tags`,
   `chapter`, `section`, `traditions`, `places`, `lines`, `loose`, `names`, `parent`,
   `variations`, `lead`, `why`, `notes`, `steps`, `method`), `vocab`, `traditions`, `places`,
-  `healing`, `everyday`, `plans`. Adding fields is fine; renaming or removing one is a change
+  `healing`, `jobs`, `everyday`, `plans`. Adding fields is fine; renaming or removing one is a change
   to coordinate.
 - **Ids are stable.** Recipe and ingredient ids key favorites, the pantry, the sync gist and
   other apps' records. Fix a title, never an id.
-- **Derived fields stay current.** After editing recipe data or the tradition rules
-  (`TRAD_PARTS`, `PLACE_ADD`, `splitTraditions`), run `node scripts/finder-data.mjs`. The tests
+- **Derived fields stay current.** After editing recipe data, the tradition rules
+  (`TRAD_PARTS`, `PLACE_ADD`, `splitTraditions`) or a job's colour (`--t-*`), run `node scripts/finder-data.mjs`. The tests
   fail until you do.
 - **Keep shared values in the data, not the script.** Anything another reader needs (chips, the
   starter pantry) goes in the data block. Keep display-only logic in the script.
